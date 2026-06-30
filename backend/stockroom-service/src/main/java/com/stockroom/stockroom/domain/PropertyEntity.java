@@ -18,7 +18,7 @@ public class PropertyEntity {
     @Column(nullable = false, unique = true, length = 50)
     private String code;
 
-    @Column(name = "name", nullable = false, length = 120)
+    @jakarta.persistence.Transient
     private String name;
 
     @Column(name = "display_name", nullable = false, length = 120)
@@ -44,7 +44,7 @@ public class PropertyEntity {
     }
 
     public String getName() {
-        return name;
+        return displayName;
     }
 
     public void setName(String name) {

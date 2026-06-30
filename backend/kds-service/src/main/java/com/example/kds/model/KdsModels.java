@@ -20,7 +20,7 @@ public class KdsModels {
         private long createdAt;
 
         @Convert(converter = KitchenItemConverter.class)
-        @Column(columnDefinition = "LONGTEXT")
+        @Column(columnDefinition = "TEXT")
         private List<KitchenItem> items = new ArrayList<>();
 
         public String getId() { return id; }

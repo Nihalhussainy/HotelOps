@@ -375,7 +375,7 @@ public class Phase1Service {
     }
 
     private PropertyEntity activeProperty() {
-        return propertyRepository.findByActiveTrueOrderByNameAsc().stream()
+        return propertyRepository.findByActiveTrueOrderByDisplayNameAsc().stream()
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Active property not found"));
     }

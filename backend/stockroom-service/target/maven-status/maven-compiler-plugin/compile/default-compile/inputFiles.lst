@@ -1,54 +1,54 @@
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\AppConfig.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\CorsConfig.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\DataSeeder.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\SecurityConfig.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\ApiCompatibilityController.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\ApiController.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\AuthController.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\Phase1Controller.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\IngredientEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PropertyEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseOrderEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseOrderStatus.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseRequestEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseRequestStatus.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\RecipeEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\RecipeIngredientEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\StockTransactionEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\StockTransactionType.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\StockUnit.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\UserAccountEntity.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\UserRole.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\AuthResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\DashboardResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\IngredientResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\InventoryItemResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\LoginRequest.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PrepareDishRequest.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PropertyResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseOrderResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseRequestCreateRequest.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseRequestDecisionRequest.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseRequestResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\RecipeIngredientResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\RecipeResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\TransactionRequest.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\TransactionResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\UserResponse.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\ApiExceptionHandler.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\ForbiddenException.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\InsufficientStockException.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\NotFoundException.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\IngredientRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\PropertyRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\PurchaseOrderRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\PurchaseRequestRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\RecipeIngredientRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\RecipeRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\StockTransactionRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\UserAccountRepository.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\AuthService.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\Phase1Service.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\StockService.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\UnitConversionService.java
-C:\Users\Akash siva teja\.gemini\antigravity-ide\scratch\hotelpos\backend\stockroom-service\src\main\java\com\stockroom\stockroom\StockRoomApplication.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\AppConfig.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\CorsConfig.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\DataSeeder.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\config\SecurityConfig.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\ApiCompatibilityController.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\ApiController.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\AuthController.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\controller\Phase1Controller.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\IngredientEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PropertyEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseOrderEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseOrderStatus.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseRequestEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\PurchaseRequestStatus.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\RecipeEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\RecipeIngredientEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\StockTransactionEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\StockTransactionType.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\StockUnit.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\UserAccountEntity.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\domain\UserRole.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\AuthResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\DashboardResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\IngredientResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\InventoryItemResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\LoginRequest.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PrepareDishRequest.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PropertyResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseOrderResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseRequestCreateRequest.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseRequestDecisionRequest.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\PurchaseRequestResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\RecipeIngredientResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\RecipeResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\TransactionRequest.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\TransactionResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\dto\UserResponse.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\ApiExceptionHandler.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\ForbiddenException.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\InsufficientStockException.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\exception\NotFoundException.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\IngredientRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\PropertyRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\PurchaseOrderRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\PurchaseRequestRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\RecipeIngredientRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\RecipeRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\StockTransactionRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\repository\UserAccountRepository.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\AuthService.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\Phase1Service.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\StockService.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\service\UnitConversionService.java
+D:\NexusHotelPOS\backend\stockroom-service\src\main\java\com\stockroom\stockroom\StockRoomApplication.java

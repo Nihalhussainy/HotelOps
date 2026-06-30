@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useNotification } from '../context/NotificationContext';
 import { Wifi, WifiOff, ShoppingBag, X, ChevronRight, HelpCircle, ArrowLeft, RefreshCw, ChefHat, LogOut } from 'lucide-react';
 
 export default function WaiterTerminal() {
   const { user, logout, currentOutletId, changeOutlet, outletName, apiUrls, wsUrls } = useAuth();
   const navigate = useNavigate();
+  const { showSuccess, showError, showWarning, showInfo } = useNotification();
 
   const [isOnline, setIsOnline] = useState(true);
   const [tables, setTables] = useState([]);
@@ -167,7 +169,7 @@ export default function WaiterTerminal() {
         body: JSON.stringify(queue)
       });
       if (res.ok) {
-        alert(`Network sync successful! Synced ${queue.length} offline orders.`);
+        showSuccess(`Network sync successful! Synced ${queue.length} offline orders.`);
         localStorage.removeItem('hp_offline_orders');
         loadOutletData();
       }
@@ -186,7 +188,7 @@ export default function WaiterTerminal() {
 
   const handleSwitchOutlet = (outletId) => {
     if (selectedTable) {
-      alert('Finish open order sheet before switching outlets.');
+      showWarning('Finish open order sheet before switching outlets.');
       return;
     }
     changeOutlet(outletId);
@@ -194,7 +196,7 @@ export default function WaiterTerminal() {
 
   const openOrderSheet = (table) => {
     if (table.status === 'BILL_REQUESTED' || table.status === 'PAID') {
-      alert('Table check is locked. Settle payment with cashier.');
+      showWarning('Table check is locked. Settle payment with cashier.');
       return;
     }
     setSelectedTable(table);
@@ -285,7 +287,7 @@ export default function WaiterTerminal() {
 
     if (!isOnline) {
       saveOfflineOrder(orderPayload);
-      alert('Network patchy. Saved order locally; will sync automatically.');
+      showWarning('Network patchy. Saved order locally; will sync automatically.');
       setTables(prev => prev.map(t => t.id === selectedTable.id ? { ...t, status: 'ORDERED' } : t));
       closeOrderSheet();
       return;
@@ -298,11 +300,11 @@ export default function WaiterTerminal() {
         body: JSON.stringify(orderPayload)
       });
       if (res.ok) {
-        alert('Order fired to kitchen successfully!');
+        showSuccess('Order fired to kitchen successfully!');
         closeOrderSheet();
         loadOutletData();
       } else {
-        alert('Order rejected by server.');
+        showError('Order rejected by server.');
       }
     } catch (err) {
       console.warn('Network issue during fire order. Saving offline...');

@@ -55,7 +55,7 @@ public class StockService {
     }
 
     public List<PropertyResponse> listProperties() {
-        return propertyRepository.findByActiveTrueOrderByNameAsc().stream()
+        return propertyRepository.findByActiveTrueOrderByDisplayNameAsc().stream()
                 .map(property -> new PropertyResponse(property.getId(), property.getCode(), property.getName()))
                 .toList();
     }
@@ -143,7 +143,7 @@ public class StockService {
                 : transactionRepository.findByProperty_IdOrderByOccurredAtDescIdDesc(propertyId);
         List<IngredientEntity> ingredients = ingredientRepository.findByActiveTrueOrderByNameAsc();
         List<PropertyEntity> properties = propertyId == null
-                ? propertyRepository.findByActiveTrueOrderByNameAsc()
+                ? propertyRepository.findByActiveTrueOrderByDisplayNameAsc()
                 : List.of(findProperty(propertyId));
 
         Map<String, BigDecimal> balanceByKey = new LinkedHashMap<>();

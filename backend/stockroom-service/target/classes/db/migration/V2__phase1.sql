@@ -1,3 +1,18 @@
+create table if not exists users (
+    id bigserial primary key,
+    username varchar(80) not null unique,
+    display_name varchar(120) not null,
+    password_hash varchar(200) not null,
+    role varchar(40) not null,
+    active boolean not null
+);
+
+create table if not exists recipes (
+    id bigserial primary key,
+    name varchar(120) not null unique,
+    active boolean not null
+);
+
 alter table properties rename column name to display_name;
 
 alter table properties add column if not exists hotel_name varchar(120);

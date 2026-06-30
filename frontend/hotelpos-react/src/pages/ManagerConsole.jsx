@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useNotification } from '../context/NotificationContext';
 import { ArrowLeft, ShieldCheck, DollarSign, Activity, AlertCircle, BarChart3, RotateCw, Sparkles, Check, X } from 'lucide-react';
 
 export default function ManagerConsole() {
   const { currentOutletId, changeOutlet, outletName, apiUrls, wsUrls } = useAuth();
   const navigate = useNavigate();
+  const { showSuccess, showError } = useNotification();
 
   const [pendingApprovals, setPendingApprovals] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
@@ -180,7 +182,7 @@ export default function ManagerConsole() {
         setPendingApprovals(prev => prev.filter(r => r.id !== reqId));
         loadAllData();
       } else {
-        alert('Failed to resolve override action.');
+        showError('Failed to resolve override action.');
       }
     } catch (err) {
       console.error(err);
@@ -256,15 +258,15 @@ export default function ManagerConsole() {
         });
 
         if (res.ok) {
-          alert('Shift Z-Report shift close successfully saved and registered.');
+          showSuccess('Shift Z-Report shift close successfully saved and registered.');
           loadAllData();
         } else {
           const errText = await res.text();
-          alert('Failed to generate shift Z-report: ' + errText);
+          showError('Failed to generate shift Z-report: ' + errText);
         }
       } catch (err) {
         console.error(err);
-        alert('Failed to generate shift closure: ' + err.message);
+        showError('Failed to generate shift closure: ' + err.message);
       }
     }
   };

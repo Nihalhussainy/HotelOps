@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useNotification } from '../context/NotificationContext';
 import { ArrowLeft, Receipt, Users, Tag, AlertCircle, Printer, Loader2, LogOut } from 'lucide-react';
 
 export default function CashierTerminal() {
   const { user, logout, currentOutletId, changeOutlet, outletName, apiUrls, wsUrls } = useAuth();
   const navigate = useNavigate();
+  const { showSuccess, showError, showWarning } = useNotification();
 
   const [tables, setTables] = useState([]);
   const [selectedTableId, setSelectedTableId] = useState(null);
@@ -59,9 +61,9 @@ export default function CashierTerminal() {
           if (activeOrder && activeOrder.id === msg.orderId) {
             setPendingApproval(null);
             if (msg.status === 'APPROVED') {
-              alert('Discount request approved by manager!');
+              showSuccess('Discount request approved by manager!');
             } else {
-              alert('Discount request rejected by manager.');
+              showError('Discount request rejected by manager.');
             }
             loadActiveCheck(selectedTableId);
           }
@@ -114,7 +116,7 @@ export default function CashierTerminal() {
     if (!discountStr) return;
     const val = parseFloat(discountStr);
     if (isNaN(val) || val <= 0 || val > 100) {
-      alert('Invalid discount percentage.');
+      showWarning('Invalid discount percentage.');
       return;
     }
 
@@ -135,11 +137,11 @@ export default function CashierTerminal() {
         setPendingApproval(req);
       } else {
         const errText = await res.text();
-        alert('Could not submit discount override request: ' + errText);
+        showError('Could not submit discount override request: ' + errText);
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to submit request due to connection error.');
+      showError('Failed to submit request due to connection error.');
     }
   };
 
@@ -163,11 +165,11 @@ export default function CashierTerminal() {
           setPendingApproval(req);
         } else {
           const errText = await res.text();
-          alert('Could not submit cancellation override request: ' + errText);
+          showError('Could not submit cancellation override request: ' + errText);
         }
       } catch (err) {
         console.error(err);
-        alert('Failed to submit request due to connection error.');
+        showError('Failed to submit request due to connection error.');
       }
     }
   };
@@ -229,11 +231,11 @@ export default function CashierTerminal() {
         setActiveOrder(null);
       } else {
         const errText = await res.text();
-        alert('Failed to settle check payment: ' + errText);
+        showError('Failed to settle check payment: ' + errText);
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to settle check payment due to connection error.');
+      showError('Failed to settle check payment due to connection error.');
     }
   };
 

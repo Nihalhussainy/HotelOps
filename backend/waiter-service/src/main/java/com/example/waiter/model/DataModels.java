@@ -163,7 +163,7 @@ public class DataModels {
         private Boolean discountApproved = false;
 
         @Convert(converter = OrderItemConverter.class)
-        @Column(columnDefinition = "LONGTEXT")
+        @Column(columnDefinition = "TEXT")
         private List<OrderItem> items = new ArrayList<>();
 
         @Convert(converter = SplitsPaidConverter.class)

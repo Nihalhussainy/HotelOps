@@ -39,7 +39,7 @@ public class DataSeeder {
             Clock clock
     ) {
         return args -> {
-            PropertyEntity property = propertyRepository.findByActiveTrueOrderByNameAsc().stream().findFirst().orElseGet(() -> {
+            PropertyEntity property = propertyRepository.findByActiveTrueOrderByDisplayNameAsc().stream().findFirst().orElseGet(() -> {
                 PropertyEntity entity = new PropertyEntity();
                 entity.setCode("HOTEL-A");
                 entity.setName("Hotel A");
