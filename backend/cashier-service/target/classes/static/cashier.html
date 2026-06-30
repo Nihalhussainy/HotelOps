@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelPOS - Cashier Terminal</title>
+    <!-- Outfit Font and unified styles -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --color-primary: #6366f1;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+        .glass {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        h1 { font-size: 1.5rem; font-weight: 700; }
+        .outlet-select {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+            flex: 1;
+        }
+        .tables-panel {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .billing-panel {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+        .table-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .table-item:hover, .table-item.selected {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--color-primary);
+        }
+        .bill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .items-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+        .split-section {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .split-pills {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .split-pill {
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .split-pill.active {
+            border-color: var(--color-primary);
+            color: #ffffff;
+        }
+        .split-pill.paid {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--color-success);
+            color: #34d399;
+        }
+        .totals-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        .total-row.grand {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-top: 0.5rem;
+        }
+        .actions-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-secondary {
+            background: #334155;
+            color: var(--text-color);
+        }
+        .btn-secondary:hover { background: #475569; }
+        .btn-pay {
+            flex: 1;
+            background: var(--color-success);
+            color: #ffffff;
+        }
+        .btn-pay:hover { background: #059669; }
+        
+        /* Modal Popup */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .receipt-popup {
+            background: #ffffff;
+            color: #000000;
+            width: 320px;
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .receipt-divider { border-bottom: 1px dashed #000000; margin: 0.5rem 0; }
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 0.2rem; }
+        .receipt-close-btn {
+            width: 100%;
+            background: #000000;
+            color: #ffffff;
+            padding: 0.5rem;
+            margin-top: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 4px;
+        }
+
+        .approval-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 12px;
+        }
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--color-primary);
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <header class="glass">
+        <div>
+            <h1>HotelPOS Cashier Terminal</h1>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Checkout & Billing Operations</span>
+        </div>
+        <select class="outlet-select" id="outlet-select" onchange="onOutletChange(this.value)">
+            <option value="O1">Deccan Spice (Indian Bistro)</option>
+            <option value="O2">SkyLine Rooftop Bar</option>
+            <option value="O3">The Garden Café</option>
+        </select>
+    </header>
+
+    <main class="layout">
+        <!-- Tables Selection -->
+        <section class="tables-panel glass">
+            <h4 class="section-title">Active Tables</h4>
+            <div id="tables-list">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- Bill check details -->
+        <section class="billing-panel glass" id="bill-panel">
+            <div class="approval-overlay" id="approval-overlay" style="display: none;">
+                <div class="spinner"></div>
+                <h3>Waiting for Manager Approval</h3>
+                <p id="approval-desc" style="color:var(--text-muted); font-size:0.85rem; margin-top:0.4rem;">Requested 15% discount for Table 1</p>
+                <button class="btn-secondary" style="margin-top:0.75rem;" onclick="cancelApprovalRequest()">Cancel Request</button>
+            </div>
+
+            <div id="bill-empty" style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; color:var(--text-muted); text-align:center;">
+                <span style="font-size:3rem;">💳</span>
+                <h4 style="margin-top:1rem;">No table selected</h4>
+                <p style="font-size:0.85rem;">Select an occupied table on the left to start payment.</p>
+            </div>
+
+            <div id="bill-content" style="display:none; flex-direction:column; flex:1;">
+                <div class="bill-header">
+                    <div>
+                        <h2 id="bill-table-number">Table 1</h2>
+                        <span id="bill-order-id" style="font-size:0.75rem; font-family:monospace; color:var(--text-muted);">ORD-000000</span>
+                    </div>
+                    <span style="color:var(--color-warning); font-weight:600; font-size:0.9rem;" id="bill-table-status">ORDERED</span>
+                </div>
+
+                <div class="items-list" id="bill-items-container">
+                    <!-- Items -->
+                </div>
+
+                <div class="split-section">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Bill Splits:</span>
+                        <select id="split-select" onchange="onSplitSelectChange(this.value)" style="background:#1e293b; color:#fff; border:1px solid var(--border-color); padding:0.2rem 0.5rem; border-radius:4px;">
+                            <option value="1">Single Payer (No Split)</option>
+                            <option value="2">2 Ways Split</option>
+                            <option value="3">3 Ways Split</option>
+                            <option value="4">4 Ways Split</option>
+                        </select>
+                    </div>
+                    <div class="split-pills" id="split-pills-container">
+                        <!-- Pills -->
+                    </div>
+                </div>
+
+                <div class="totals-section">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span id="subtotal-val">₹0.00</span>
+                    </div>
+                    <div class="total-row" id="discount-row" style="display:none; color:var(--color-success);">
+                        <span>Discount (Approved)</span>
+                        <span id="discount-val">₹0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>CGST (9%)</span>
+                        <span id="cgst-val">₹0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>SGST (9%)</span>
+                        <span id="sgst-val">₹0.00</span>
+                    </div>
+                    <div class="total-row grand">
+                        <span>Grand Total</span>
+                        <span id="grand-val">₹0.00</span>
+                    </div>
+                    <div class="total-row" id="split-share-row" style="display:none; color:#a5b4fc; font-weight:600; margin-top:0.3rem;">
+                        <span>Per Guest Share</span>
+                        <span id="split-share-val">₹0.00</span>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <button class="btn-secondary" onclick="triggerDiscount()">Discount</button>
+                    <button class="btn-secondary" onclick="triggerRefund()">Refund</button>
+                    <button class="btn-pay" onclick="processPayment()">Settle Check (Selected Split)</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Printable Mock Receipt Overlay -->
+    <div class="modal-overlay" id="receipt-modal" style="display:none;">
+        <div class="receipt-popup">
+            <h3 style="text-align:center;">GRAND PLAZA HOTELS</h3>
+            <div style="text-align:center; font-size:0.7rem;" id="receipt-outlet-label">DECCAN SPICE</div>
+            <div class="receipt-divider"></div>
+            <div class="receipt-row"><span>Receipt No:</span><span id="rec-id">ORD-12345</span></div>
+            <div class="receipt-row"><span>Table:</span><span id="rec-table">Table 1</span></div>
+            <div class="receipt-row"><span>Date:</span><span id="rec-time">27-Jun-2026</span></div>
+            <div class="receipt-divider"></div>
+            <div id="rec-items-list" style="display:flex; flex-direction:column; gap:0.2rem;"></div>
+            <div class="receipt-divider"></div>
+            <div class="receipt-row"><span>Subtotal:</span><span id="rec-sub">₹0.00</span></div>
+            <div class="receipt-row" id="rec-disc-row" style="display:none;"><span>Discount:</span><span id="rec-disc">₹0.00</span></div>
+            <div class="receipt-row"><span>CGST (9%):</span><span id="rec-cgst">₹0.00</span></div>
+            <div class="receipt-row"><span>SGST (9%):</span><span id="rec-sgst">₹0.00</span></div>
+            <div class="receipt-row" style="font-weight:bold;"><span>GRAND TOTAL:</span><span id="rec-grand">₹0.00</span></div>
+            <div class="receipt-divider"></div>
+            <div class="receipt-row"><span>Payment Method:</span><span id="rec-method">UPI</span></div>
+            <div class="receipt-divider"></div>
+            <div style="text-align:center; font-weight:bold; font-size:0.75rem;">THANK YOU!</div>
+            <button class="receipt-close-btn" onclick="closeReceipt()">Close Receipt</button>
+        </div>
+    </div>
+
+    <script>
+        const CASHIER_BASE = (window.location.port === '8083') ? '' : 'http://localhost:8083';
+        let currentOutletId = 'O1';
+        let tables = [];
+        let activeOrder = null;
+        let selectedTableId = null;
+        let selectedSplitIdx = 0;
+        let socket = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTables();
+            setupWebSocket();
+        });
+
+        async function loadTables() {
+            try {
+                const res = await fetch(`${CASHIER_BASE}/api/cashier/tables?outletId=${currentOutletId}`);
+                tables = await res.json();
+                renderTables();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function onOutletChange(val) {
+            currentOutletId = val;
+            selectedTableId = null;
+            activeOrder = null;
+            subscribeOutlet(val);
+            loadTables();
+            renderCheck();
+        }
+
+        function setupWebSocket() {
+            const loc = window.location;
+            const host = (loc.port === '8083') ? `${loc.hostname}:${loc.port}` : 'localhost:8083';
+            const wsUrl = `ws://${host}/ws`;
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = () => {
+                subscribeOutlet(currentOutletId);
+            };
+
+            socket.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.type === 'APPROVAL_RESOLVED') {
+                        if (activeOrder && activeOrder.id === msg.orderId) {
+                            document.getElementById('approval-overlay').style.display = 'none';
+                            if (msg.status === 'APPROVED') {
+                                alert('Discount request approved by manager!');
+                            } else {
+                                alert('Discount request rejected by manager.');
+                            }
+                            // Refresh check details
+                            loadActiveCheck(selectedTableId);
+                        }
+                    } else if (msg.type === 'PAYMENT_PROCESSED') {
+                        if (activeOrder && activeOrder.id === msg.orderId) {
+                            // Update splits
+                            activeOrder.splitsPaid = msg.splitsPaid;
+                            renderCheck();
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            };
+
+            socket.onclose = () => {
+                setTimeout(setupWebSocket, 3000);
+            };
+        }
+
+        function subscribeOutlet(outletId) {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'subscribe', outletId: outletId }));
+            }
+        }
+
+        function renderTables() {
+            const container = document.getElementById('tables-list');
+            container.innerHTML = '';
+            
+            const occupied = tables.filter(t => t.status !== 'FREE');
+            if (occupied.length === 0) {
+                container.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:2rem 0; font-size:0.85rem;">No active checks.</div>`;
+                return;
+            }
+
+            occupied.forEach(t => {
+                const card = document.createElement('div');
+                card.className = `table-item ${t.id === selectedTableId ? 'selected' : ''}`;
+                card.onclick = () => {
+                    selectedTableId = t.id;
+                    selectedSplitIdx = 0;
+                    renderTables();
+                    loadActiveCheck(t.id);
+                };
+                card.innerHTML = `
+                    <div>
+                        <strong>${t.number}</strong>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">${t.status}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function loadActiveCheck(tableId) {
+            try {
+                const res = await fetch(`${CASHIER_BASE}/api/cashier/orders/active-table/${tableId}`);
+                activeOrder = await res.json();
+                renderCheck();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderCheck() {
+            const empty = document.getElementById('bill-empty');
+            const content = document.getElementById('bill-content');
+
+            if (!selectedTableId || !activeOrder || Object.keys(activeOrder).length === 0) {
+                empty.style.display = 'flex';
+                content.style.display = 'none';
+                return;
+            }
+
+            empty.style.display = 'none';
+            content.style.display = 'flex';
+
+            const table = tables.find(t => t.id === selectedTableId);
+            document.getElementById('bill-table-number').innerText = table ? table.number : 'Table';
+            document.getElementById('bill-order-id').innerText = activeOrder.id;
+            document.getElementById('bill-table-status').innerText = table ? table.status : 'ORDERED';
+
+            const container = document.getElementById('bill-items-container');
+            container.innerHTML = '';
+
+            let subtotal = 0;
+            activeOrder.items.forEach(item => {
+                const modSum = item.modifiers.reduce((sum, m) => sum + m.price, 0);
+                const itemTotal = (item.price + modSum) * item.quantity;
+                subtotal += itemTotal;
+
+                const mods = item.modifiers.map(m => m.name).join(', ');
+
+                const row = document.createElement('div');
+                row.className = 'item-row';
+                row.innerHTML = `
+                    <div>
+                        <strong>${item.quantity}x</strong> ${item.name}
+                        ${mods ? `<div style="font-size:0.75rem; color:var(--color-warning);">${mods}</div>` : ''}
+                    </div>
+                    <strong>₹${itemTotal.toFixed(2)}</strong>
+                `;
+                container.appendChild(row);
+            });
+
+            const discPercent = activeOrder.discount || 0;
+            const isDiscApproved = activeOrder.discountApproved || false;
+            const discAmount = isDiscApproved ? (subtotal * (discPercent / 100)) : 0;
+            const taxable = subtotal - discAmount;
+            const cgst = taxable * 0.09;
+            const sgst = taxable * 0.09;
+            const grand = taxable + cgst + sgst;
+
+            document.getElementById('subtotal-val').innerText = `₹${subtotal.toFixed(2)}`;
+            
+            const discRow = document.getElementById('discount-row');
+            if (isDiscApproved && discPercent > 0) {
+                discRow.style.display = 'flex';
+                document.getElementById('discount-val').innerText = `-₹${discAmount.toFixed(2)} (${discPercent}%)`;
+            } else {
+                discRow.style.display = 'none';
+            }
+
+            document.getElementById('cgst-val').innerText = `₹${cgst.toFixed(2)}`;
+            document.getElementById('sgst-val').innerText = `₹${sgst.toFixed(2)}`;
+            document.getElementById('grand-val').innerText = `₹${grand.toFixed(2)}`;
+
+            const splitCount = activeOrder.splitCount || 1;
+            document.getElementById('split-select').value = splitCount;
+
+            const shareRow = document.getElementById('split-share-row');
+            if (splitCount > 1) {
+                shareRow.style.display = 'flex';
+                document.getElementById('split-share-val').innerText = `₹${(grand / splitCount).toFixed(2)}`;
+            } else {
+                shareRow.style.display = 'none';
+            }
+
+            const pills = document.getElementById('split-pills-container');
+            pills.innerHTML = '';
+            let splitsPaid = activeOrder.splitsPaid || [];
+            while (splitsPaid.length < splitCount) {
+                splitsPaid.push(false);
+            }
+
+            for (let i = 0; i < splitCount; i++) {
+                const pill = document.createElement('span');
+                pill.className = `split-pill ${splitsPaid[i] ? 'paid' : ''} ${i === selectedSplitIdx && !splitsPaid[i] ? 'active' : ''}`;
+                pill.innerText = `Guest ${i+1}: ${splitsPaid[i] ? 'Paid' : 'Pending'}`;
+                pill.onclick = () => {
+                    if (!splitsPaid[i]) {
+                        selectedSplitIdx = i;
+                        renderCheck();
+                    }
+                };
+                pills.appendChild(pill);
+            }
+        }
+
+        function onSplitSelectChange(val) {
+            activeOrder.splitCount = parseInt(val);
+            activeOrder.splitsPaid = Array(activeOrder.splitCount).fill(false);
+            selectedSplitIdx = 0;
+            renderCheck();
+        }
+
+        function triggerDiscount() {
+            const percent = prompt('Enter Discount percentage (e.g. 10 or 15):', '15');
+            if (!percent) return;
+
+            const val = parseFloat(percent);
+            if (isNaN(val) || val < 0 || val > 100) return alert('Invalid percent');
+
+            fetch(`${CASHIER_BASE}/api/cashier/orders/${activeOrder.id}/request-approval?type=DISCOUNT&value=${val}&description=Discount request&outletId=${currentOutletId}`, {
+                method: 'POST'
+            }).then(res => {
+                if (res.ok) {
+                    document.getElementById('approval-overlay').style.display = 'flex';
+                    document.getElementById('approval-desc').innerText = `Requested ${val}% discount for Table ${selectedTableId.replace('T','')}`;
+                }
+            });
+        }
+
+        function triggerRefund() {
+            const confirmed = confirm('Cancel this order? Requires manager verification.');
+            if (!confirmed) return;
+
+            fetch(`${CASHIER_BASE}/api/cashier/orders/${activeOrder.id}/request-approval?type=REFUND&value=0&description=Cancel order&outletId=${currentOutletId}`, {
+                method: 'POST'
+            }).then(res => {
+                if (res.ok) {
+                    document.getElementById('approval-overlay').style.display = 'flex';
+                    document.getElementById('approval-desc').innerText = `Requested order cancellation/refund`;
+                }
+            });
+        }
+
+        function cancelApprovalRequest() {
+            document.getElementById('approval-overlay').style.display = 'none';
+        }
+
+        async function processPayment() {
+            const method = prompt('Enter Payment Method (CASH, CARD, or UPI):', 'UPI');
+            if (!method) return;
+            const uppercase = method.toUpperCase();
+            if (!['CASH', 'CARD', 'UPI'].includes(uppercase)) return alert('Invalid method');
+
+            const splitCount = activeOrder.splitCount || 1;
+            let splitsPaid = activeOrder.splitsPaid || [];
+            while (splitsPaid.length < splitCount) splitsPaid.push(false);
+            splitsPaid[selectedSplitIdx] = true;
+
+            // Calculations
+            let subtotal = 0;
+            activeOrder.items.forEach(item => {
+                const modSum = item.modifiers.reduce((sum, m) => sum + m.price, 0);
+                subtotal += (item.price + modSum) * item.quantity;
+            });
+            const discPercent = activeOrder.discount || 0;
+            const isDiscApproved = activeOrder.discountApproved || false;
+            const discAmount = isDiscApproved ? (subtotal * (discPercent / 100)) : 0;
+            const taxable = subtotal - discAmount;
+            const cgst = taxable * 0.09;
+            const sgst = taxable * 0.09;
+            const grand = taxable + cgst + sgst;
+
+            try {
+                const res = await fetch(`${CASHIER_BASE}/api/cashier/orders/${activeOrder.id}/pay?paymentMethod=${uppercase}&splitCount=${splitCount}&subtotal=${subtotal}&cgst=${cgst}&sgst=${sgst}&discount=${discAmount}&grandTotal=${grand}&tableId=${selectedTableId}&outletId=${currentOutletId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(splitsPaid)
+                });
+
+                if (res.ok) {
+                    const updated = await res.json();
+                    activeOrder = updated;
+                    
+                    const fullyPaid = updated.status === 'PAID';
+                    if (fullyPaid) {
+                        showReceipt(updated, subtotal, discAmount, cgst, sgst, grand, uppercase);
+                        selectedTableId = null;
+                        activeOrder = null;
+                        loadTables();
+                    } else {
+                        selectedSplitIdx = splitsPaid.findIndex(p => p === false);
+                    }
+                    renderCheck();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function showReceipt(order, sub, disc, cgst, sgst, grand, method) {
+            document.getElementById('rec-id').innerText = order.id;
+            document.getElementById('rec-time').innerText = new Date().toLocaleString();
+            document.getElementById('rec-table').innerText = `Table ` + order.tableId.replace('T', '');
+            document.getElementById('receipt-outlet-label').innerText = currentOutletId === 'O1' ? 'DECCAN SPICE' : currentOutletId === 'O2' ? 'SKYLINE BAR' : 'GARDEN CAFÉ';
+
+            const list = document.getElementById('rec-items-list');
+            list.innerHTML = '';
+            order.items.forEach(item => {
+                const modSum = item.modifiers.reduce((sum, m) => sum + m.price, 0);
+                list.innerHTML += `<div class="receipt-row"><span>${item.name} x${item.quantity}</span><span>₹${((item.price + modSum)*item.quantity).toFixed(2)}</span></div>`;
+            });
+
+            document.getElementById('rec-sub').innerText = `₹${sub.toFixed(2)}`;
+            const discRow = document.getElementById('rec-disc-row');
+            if (disc > 0) {
+                discRow.style.display = 'flex';
+                document.getElementById('rec-disc').innerText = `-₹${disc.toFixed(2)}`;
+            } else {
+                discRow.style.display = 'none';
+            }
+            document.getElementById('rec-cgst').innerText = `₹${cgst.toFixed(2)}`;
+            document.getElementById('rec-sgst').innerText = `₹${sgst.toFixed(2)}`;
+            document.getElementById('rec-grand').innerText = `₹${grand.toFixed(2)}`;
+            document.getElementById('rec-method').innerText = method;
+
+            document.getElementById('receipt-modal').style.display = 'flex';
+        }
+
+        function closeReceipt() {
+            document.getElementById('receipt-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

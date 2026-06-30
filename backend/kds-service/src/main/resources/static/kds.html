@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelPOS - Kitchen Display System</title>
+    <!-- Use Google Fonts (Outfit) for clean aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --color-primary: #6366f1;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+        .glass {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .outlet-badge {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #818cf8;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .outlet-select {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            outline: none;
+        }
+        .hotkey-alert {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--color-success);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+        .tickets-container {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            flex: 1;
+            padding-bottom: 1rem;
+            align-items: flex-start;
+        }
+        .ticket {
+            width: 320px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            max-height: 100%;
+        }
+        .ticket-header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.02);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+        .table-num {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .timer {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+        .timer.fresh { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .timer.warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .timer.delayed { background: rgba(239, 68, 68, 0.15); color: #f87171; animation: flash 1s infinite alternate; }
+        @keyframes flash {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+        .ticket-body {
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .item-row:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: var(--border-color);
+        }
+        .item-row.completed {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+        .item-qty {
+            font-weight: bold;
+            color: var(--color-primary);
+            margin-right: 0.5rem;
+        }
+        .item-name {
+            font-weight: 600;
+        }
+        .item-mods {
+            font-size: 0.75rem;
+            color: var(--color-warning);
+            margin-top: 0.2rem;
+        }
+        .item-status {
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+        .item-status.new { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+        .item-status.preparing { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .item-status.ready { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .item-status.completed { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+        
+        .ticket-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .bump-btn {
+            width: 100%;
+            background: var(--color-success);
+            color: #ffffff;
+            border: none;
+            padding: 0.6rem;
+            font-family: inherit;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .bump-btn:hover {
+            background: #059669;
+        }
+        .shortcut-indicator {
+            background: var(--color-primary);
+            color: #ffffff;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 0.4rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="glass">
+        <div style="display:flex; flex-direction:column;">
+            <h1>HotelPOS Kitchen Board</h1>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Real-Time Order Prep Terminal</span>
+        </div>
+        
+        <div style="display:flex; gap:1rem; align-items:center;">
+            <select class="outlet-select" id="outlet-select" onchange="onOutletChange(this.value)">
+                <option value="O1">Deccan Spice (Indian Bistro)</option>
+                <option value="O2">SkyLine Rooftop Bar</option>
+                <option value="O3">The Garden Café</option>
+            </select>
+            <span class="outlet-badge" id="outlet-badge-label">Deccan Spice</span>
+        </div>
+    </header>
+
+    <div class="hotkey-alert">
+        ⌨️ Keyboard shortcuts active: Press numeric keys [1-9] on your keyboard to instantly bump corresponding ticket columns.
+    </div>
+
+    <main class="tickets-container" id="tickets-container">
+        <!-- Load tickets dynamically -->
+    </main>
+
+    <script>
+        const KDS_BASE = (window.location.port === '8082') ? '' : 'http://localhost:8082';
+        let currentOutletId = 'O1';
+        let tickets = [];
+        let socket = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTickets();
+            setupWebSocket();
+            setupKeyboardShortcuts();
+            setInterval(updateTimers, 1000);
+        });
+
+        async function loadTickets() {
+            try {
+                const res = await fetch(`${KDS_BASE}/api/kds/tickets?outletId=${currentOutletId}`);
+                tickets = await res.json();
+                renderTickets();
+            } catch (err) {
+                console.error('Error fetching tickets:', err);
+            }
+        }
+
+        function onOutletChange(val) {
+            currentOutletId = val;
+            document.getElementById('outlet-badge-label').innerText = val === 'O1' ? 'Deccan Spice' : val === 'O2' ? 'SkyLine Bar' : 'Garden Café';
+            subscribeOutlet(val);
+            loadTickets();
+        }
+
+        function setupWebSocket() {
+            const loc = window.location;
+            const host = (loc.port === '8082') ? `${loc.hostname}:${loc.port}` : 'localhost:8082';
+            const wsUrl = `ws://${host}/ws`;
+            console.log('KDS WS Connecting to:', wsUrl);
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = () => {
+                subscribeOutlet(currentOutletId);
+            };
+
+            socket.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.type === 'TICKET_UPDATED') {
+                        const updated = msg.data;
+                        if (updated.outletId === currentOutletId) {
+                            const idx = tickets.findIndex(t => t.id === updated.id);
+                            if (idx !== -1) {
+                                tickets[idx] = updated;
+                            } else {
+                                tickets.push(updated);
+                            }
+                            renderTickets();
+                        }
+                    }
+                } catch (err) {
+                    console.error('Err parsing ws msg:', err);
+                }
+            };
+
+            socket.onclose = () => {
+                setTimeout(setupWebSocket, 3000);
+            };
+        }
+
+        function subscribeOutlet(outletId) {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'subscribe', outletId: outletId }));
+            }
+        }
+
+        function renderTickets() {
+            const container = document.getElementById('tickets-container');
+            container.innerHTML = '';
+
+            const active = tickets.filter(t => t.items.some(i => i.status !== 'COMPLETED'));
+            active.sort((a,b) => a.createdAt - b.createdAt);
+
+            if (active.length === 0) {
+                container.innerHTML = `
+                    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--text-muted); padding:4rem;">
+                        <span style="font-size:4rem;">✅</span>
+                        <h2 style="margin-top:1rem;">All Cleared!</h2>
+                        <p style="font-size:0.9rem; margin-top:0.5rem;">No active order tickets in the queue.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            active.forEach((ticket, idx) => {
+                const card = document.createElement('div');
+                card.className = 'ticket glass';
+                card.id = `ticket-${ticket.id}`;
+                card.setAttribute('data-order-id', ticket.id);
+
+                const age = Math.floor((Date.now() - ticket.createdAt) / 1000);
+                let ageClass = 'fresh';
+                if (age > 120 && age <= 300) ageClass = 'warning';
+                if (age > 300) ageClass = 'delayed';
+
+                let itemsHtml = '';
+                ticket.items.forEach(item => {
+                    const completedClass = item.status === 'COMPLETED' ? 'completed' : '';
+                    const modText = item.modifiers.map(m => m.name).join(', ');
+                    itemsHtml += `
+                        <div class="item-row ${completedClass}" onclick="toggleItemStatus('${ticket.id}', '${item.id}', '${item.status}')">
+                            <div>
+                                <span class="item-qty">${item.quantity}x</span>
+                                <span class="item-name">${item.name}</span>
+                                ${modText ? `<div class="item-mods">${modText}</div>` : ''}
+                            </div>
+                            <span class="item-status ${item.status.toLowerCase()}">${item.status}</span>
+                        </div>
+                    `;
+                });
+
+                const hotkeyBadge = (idx < 9) ? `<span class="shortcut-indicator">${idx + 1}</span>` : '';
+
+                card.innerHTML = `
+                    <div class="ticket-header">
+                        <div style="display:flex; align-items:center;">
+                            ${hotkeyBadge}
+                            <span class="table-num">${ticket.tableName}</span>
+                        </div>
+                        <span class="timer ${ageClass}" id="timer-${ticket.id}" data-time="${ticket.createdAt}">
+                            ${formatAge(age)}
+                        </span>
+                    </div>
+                    <div class="ticket-body">
+                        ${itemsHtml}
+                    </div>
+                    <div class="ticket-footer">
+                        <button class="bump-btn" onclick="bumpTicket('${ticket.id}')">BUMP COMPLETE</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function formatAge(secs) {
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            return `${m}m ${s}s`;
+        }
+
+        function updateTimers() {
+            const timers = document.querySelectorAll('[id^="timer-"]');
+            timers.forEach(t => {
+                const start = parseInt(t.getAttribute('data-time'));
+                const age = Math.floor((Date.now() - start) / 1000);
+                t.innerText = formatAge(age);
+                t.className = 'timer';
+                if (age <= 120) t.classList.add('fresh');
+                else if (age > 120 && age <= 300) t.classList.add('warning');
+                else t.classList.add('delayed');
+            });
+        }
+
+        async function toggleItemStatus(ticketId, itemId, currentStatus) {
+            let next = 'PREPARING';
+            if (currentStatus === 'NEW') next = 'PREPARING';
+            else if (currentStatus === 'PREPARING') next = 'READY';
+            else if (currentStatus === 'READY') next = 'COMPLETED';
+            else if (currentStatus === 'COMPLETED') next = 'NEW';
+
+            try {
+                const res = await fetch(`${KDS_BASE}/api/kds/tickets/${ticketId}/items/${itemId}/status?status=${next}`, {
+                    method: 'POST'
+                });
+                if (res.ok) {
+                    const updated = await res.json();
+                    const idx = tickets.findIndex(t => t.id === updated.id);
+                    if (idx !== -1) {
+                        tickets[idx] = updated;
+                        renderTickets();
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function bumpTicket(ticketId) {
+            try {
+                const res = await fetch(`${KDS_BASE}/api/kds/tickets/${ticketId}/bump`, { method: 'POST' });
+                if (res.ok) {
+                    const updated = await res.json();
+                    const idx = tickets.findIndex(t => t.id === updated.id);
+                    if (idx !== -1) {
+                        tickets[idx] = updated;
+                        renderTickets();
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (key >= '1' && key <= '9') {
+                    const idx = parseInt(key) - 1;
+                    const cols = document.querySelectorAll('.ticket');
+                    if (cols && cols[idx]) {
+                        const orderId = cols[idx].getAttribute('data-order-id');
+                        if (orderId) bumpTicket(orderId);
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

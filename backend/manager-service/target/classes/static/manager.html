@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelPOS - F&B Manager Console</title>
+    <!-- Outfit Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --color-primary: #6366f1;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+        .glass {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        h1 { font-size: 1.5rem; font-weight: 700; }
+        .outlet-select {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        .layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            flex: 1;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .stat-card {
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold; }
+        .stat-value { font-size: 1.8rem; font-weight: bold; color: #ffffff; }
+        .double-outlet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        .outlet-summary-card {
+            padding: 1.25rem;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .progress-bar-bg {
+            background: #334155;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            background: var(--color-primary);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .approvals-panel {
+            padding: 1.25rem;
+            border-radius: 12px;
+        }
+        .approval-list { display: flex; flex-direction: column; gap: 0.75rem; }
+        .approval-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+        }
+        button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-approve { background: var(--color-success); color: #fff; margin-right: 0.5rem; }
+        .btn-approve:hover { background: #059669; }
+        .btn-reject { background: var(--color-danger); color: #fff; }
+        .btn-reject:hover { background: #b91c1c; }
+        .btn-secondary { background: #334155; color: #fff; }
+        .btn-secondary:hover { background: #475569; }
+        .stock-panel {
+            padding: 1.25rem;
+            border-radius: 12px;
+        }
+        .stock-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .stock-toggle-btn {
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+        .stock-toggle-btn.active {
+            background: var(--color-danger);
+            color: #ffffff;
+            border-color: var(--color-danger);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="glass">
+        <div>
+            <h1>HotelPOS Manager Console</h1>
+            <span style="font-size:0.8rem; color:var(--text-muted);">Real-Time Operational Audit Control</span>
+        </div>
+        <select class="outlet-select" id="outlet-select" onchange="onOutletChange(this.value)">
+            <option value="O1">Deccan Spice (Indian Bistro)</option>
+            <option value="O2">SkyLine Rooftop Bar</option>
+            <option value="O3">The Garden Café</option>
+        </select>
+    </header>
+
+    <main class="layout">
+        <!-- Stats Row -->
+        <div class="stats-grid">
+            <div class="stat-card glass">
+                <span class="stat-label">Total Shifts Revenue</span>
+                <span class="stat-value" id="mgr-total-revenue">₹0.00</span>
+            </div>
+            <div class="stat-card glass">
+                <span class="stat-label">Active Orders (Live Waiter)</span>
+                <span class="stat-value" id="mgr-active-orders">0</span>
+            </div>
+            <div class="stat-card glass">
+                <span class="stat-label">Z-Reports Shift Closed</span>
+                <span class="stat-value" id="mgr-z-reports">0</span>
+            </div>
+        </div>
+
+        <!-- Outlet Comparison Matrix -->
+        <div class="double-outlet-grid" id="outlet-comparison-container">
+            <!-- Dynamic Outlet Cards will be injected here -->
+        </div>
+
+        <!-- Stock Lock Toggles -->
+        <div class="stock-panel glass">
+            <h4 class="section-title">Stock Lock Console (Stretch)</h4>
+            <div class="stock-grid" id="stock-grid-container">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Approvals Gate -->
+        <div class="approvals-panel glass">
+            <h4 class="section-title">Pending Approvals Request</h4>
+            <div class="approval-list" id="approvals-list-container">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const MANAGER_BASE = (window.location.port === '8084') ? '' : 'http://localhost:8084';
+
+        let currentOutletId = 'O1';
+        let waiterOrders = [];
+        let waiterTables = [];
+        let menuItems = [];
+        let pendingApprovals = [];
+        let managerSocket = null;
+        let waiterSocket = null;
+        let allOutlets = [];
+        let outletData = {}; // outletId -> { orders, tables }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAllData();
+            setupWebSockets();
+        });
+
+        async function loadAllData() {
+            try {
+                // Fetch all outlets to populate metrics and render the comparison matrix
+                const outletsRes = await fetch(`http://localhost:8081/api/outlets`);
+                allOutlets = await outletsRes.json();
+
+                // Fetch tables and orders for all outlets concurrently
+                outletData = {};
+                await Promise.all(allOutlets.map(async (outlet) => {
+                    try {
+                        const [oRes, tRes] = await Promise.all([
+                            fetch(`http://localhost:8081/api/outlets/${outlet.id}/orders`),
+                            fetch(`http://localhost:8081/api/outlets/${outlet.id}/tables`)
+                        ]);
+                        const orders = await oRes.json();
+                        const tables = await tRes.json();
+                        outletData[outlet.id] = { orders, tables };
+                    } catch (e) {
+                        console.error(`Failed to fetch data for outlet ${outlet.id}`, e);
+                        outletData[outlet.id] = { orders: [], tables: [] };
+                    }
+                }));
+
+                // Get current outlet's specific data
+                waiterOrders = outletData[currentOutletId]?.orders || [];
+                waiterTables = outletData[currentOutletId]?.tables || [];
+
+                // Fetch current outlet's menu
+                const menuRes = await fetch(`http://localhost:8081/api/outlets/${currentOutletId}/menu`);
+                menuItems = await menuRes.json();
+
+                // Fetch approvals from Local Manager Service
+                const appRes = await fetch(`${MANAGER_BASE}/api/manager/approvals/pending`);
+                pendingApprovals = await appRes.json();
+
+                renderDashboard();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function onOutletChange(val) {
+            currentOutletId = val;
+            subscribeOutlet(val);
+            loadAllData();
+        }
+
+        function setupWebSockets() {
+            const loc = window.location;
+            const managerHost = (loc.port === '8084') ? `${loc.hostname}:${loc.port}` : 'localhost:8084';
+            const waiterHost = 'localhost:8081'; // Waiter service is always on 8081
+
+            // 1. Manager Service WebSocket (Port 8084)
+            managerSocket = new WebSocket(`ws://${managerHost}/ws`);
+            managerSocket.onopen = () => {
+                if (managerSocket.readyState === WebSocket.OPEN) {
+                    managerSocket.send(JSON.stringify({ type: 'subscribe', outletId: currentOutletId }));
+                }
+            };
+            managerSocket.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.type === 'APPROVAL_REQUESTED') {
+                        const newReq = msg.data;
+                        if (!pendingApprovals.some(r => r.id === newReq.id)) {
+                            pendingApprovals.push(newReq);
+                            renderApprovals();
+                        }
+                    } else if (msg.type === 'APPROVAL_RESOLVED') {
+                        const resolved = msg.data;
+                        pendingApprovals = pendingApprovals.filter(r => r.id !== resolved.id);
+                        renderApprovals();
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            };
+            managerSocket.onclose = () => {
+                setTimeout(() => setupWebSockets(), 3000);
+            };
+
+            // 2. Waiter Service WebSocket (Port 8081)
+            waiterSocket = new WebSocket(`ws://${waiterHost}/ws`);
+            waiterSocket.onopen = () => {
+                if (waiterSocket.readyState === WebSocket.OPEN) {
+                    waiterSocket.send(JSON.stringify({ type: 'subscribe', outletId: currentOutletId }));
+                }
+            };
+            waiterSocket.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    // If table, order or stock changes in the selected outlet, reload the data to keep it fully real-time!
+                    if (msg.type === 'ORDER_UPDATED' || msg.type === 'TABLE_UPDATED' || msg.type === 'STOCK_UPDATED' || msg.type === 'Z_REPORT_RUN') {
+                        loadAllData();
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            };
+            waiterSocket.onclose = () => {
+                // Ignore close and let setupWebSockets handle reconnection if manager socket is closed
+            };
+        }
+
+        function subscribeOutlet(outletId) {
+            if (managerSocket && managerSocket.readyState === WebSocket.OPEN) {
+                managerSocket.send(JSON.stringify({ type: 'subscribe', outletId: outletId }));
+            }
+            if (waiterSocket && waiterSocket.readyState === WebSocket.OPEN) {
+                waiterSocket.send(JSON.stringify({ type: 'subscribe', outletId: outletId }));
+            }
+        }
+
+        function renderDashboard() {
+            let totalSales = 0;
+            let activeCount = 0;
+
+            waiterOrders.forEach(o => {
+                const total = calculateOrderTotal(o);
+                if (o.status === 'PAID') {
+                    totalSales += total;
+                } else if (o.status === 'ACTIVE') {
+                    activeCount++;
+                }
+            });
+
+            document.getElementById('mgr-total-revenue').innerText = `₹${totalSales.toFixed(2)}`;
+            document.getElementById('mgr-active-orders').innerText = activeCount;
+
+            renderStock();
+            renderApprovals();
+            renderOutletComparison();
+        }
+
+        function renderOutletComparison() {
+            const container = document.getElementById('outlet-comparison-container');
+            container.innerHTML = '';
+
+            const outletMetrics = {};
+            let maxRevenue = 1000; // minimum scale
+
+            allOutlets.forEach(outlet => {
+                const data = outletData[outlet.id] || { orders: [], tables: [] };
+                let revenue = 0;
+                let closedChecks = 0;
+                let activeTables = data.tables.filter(t => t.status !== 'FREE').length;
+                let totalTables = data.tables.length || 6;
+
+                data.orders.forEach(o => {
+                    if (o.status === 'PAID') {
+                        revenue += calculateOrderTotal(o);
+                        closedChecks++;
+                    }
+                });
+
+                if (revenue > maxRevenue) {
+                    maxRevenue = revenue;
+                }
+
+                outletMetrics[outlet.id] = {
+                    revenue,
+                    closedChecks,
+                    activeTables,
+                    totalTables
+                };
+            });
+
+            allOutlets.forEach(outlet => {
+                const metrics = outletMetrics[outlet.id];
+                const card = document.createElement('div');
+                card.className = 'outlet-summary-card glass';
+                
+                const propertyLabel = outlet.propertyId === 'P1' ? 'Hyderabad' : 'Bengaluru';
+                const isSelected = outlet.id === currentOutletId;
+                const selectedStyle = isSelected ? 'border: 2px solid var(--color-primary); background: rgba(99, 102, 241, 0.08);' : '';
+
+                card.setAttribute('style', selectedStyle);
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <h3 style="font-size:1.1rem; font-weight:600;">${outlet.name}</h3>
+                        <span style="font-size:0.7rem; color:var(--text-muted); background:rgba(255,255,255,0.06); padding:0.25rem 0.5rem; border-radius:6px; font-weight:600;">
+                            ${propertyLabel}
+                        </span>
+                    </div>
+                    <div style="margin-bottom:0.75rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 0.35rem; font-size:0.9rem;">
+                            <span style="color:var(--text-muted);">Sales Revenue</span>
+                            <strong style="color:#ffffff;">₹${metrics.revenue.toFixed(2)}</strong>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width:${(metrics.revenue / maxRevenue) * 100}%;"></div>
+                        </div>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:1rem;">
+                        <span>Active Tables: <strong>${metrics.activeTables}/${metrics.totalTables}</strong></span>
+                        <span>Completed Checks: <strong>${metrics.closedChecks}</strong></span>
+                    </div>
+                    <button class="btn-secondary" style="font-size:0.8rem; padding:0.45rem; width:100%; border-radius:6px;" onclick="triggerZReport('${outlet.id}')">
+                        Run Z-Report Shift Close
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function calculateOrderTotal(o) {
+            let sub = 0;
+            o.items.forEach(item => {
+                const modSum = item.modifiers.reduce((sum, m) => sum + m.price, 0);
+                sub += (item.price + modSum) * item.quantity;
+            });
+            const disc = o.discountApproved ? sub * ((o.discount || 0) / 100) : 0;
+            const taxable = sub - disc;
+            return taxable * 1.18;
+        }
+
+        function renderStock() {
+            const container = document.getElementById('stock-grid-container');
+            container.innerHTML = '';
+
+            menuItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = `stock-toggle-btn ${item.outOfStock ? 'active' : ''}`;
+                btn.innerText = `${item.name}: ${item.outOfStock ? 'Low Stock' : 'In Stock'}`;
+                btn.onclick = () => toggleStockStatus(item.id, !item.outOfStock);
+                container.appendChild(btn);
+            });
+        }
+
+        async function toggleStockStatus(itemId, outOfStock) {
+            try {
+                const res = await fetch(`${MANAGER_BASE}/api/manager/menu/${itemId}/stock?outOfStock=${outOfStock}`, { method: 'POST' });
+                if (res.ok) {
+                    // Locally update and re-render
+                    const idx = menuItems.findIndex(m => m.id === itemId);
+                    if (idx !== -1) {
+                        menuItems[idx].outOfStock = outOfStock;
+                        renderStock();
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderApprovals() {
+            const container = document.getElementById('approvals-list-container');
+            container.innerHTML = '';
+
+            const active = pendingApprovals.filter(r => r.status === 'PENDING');
+            if (active.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:2rem 0; font-size:0.85rem;">No pending approvals.</div>`;
+                return;
+            }
+
+            active.forEach(req => {
+                const card = document.createElement('div');
+                card.className = 'approval-card';
+                card.innerHTML = `
+                    <div>
+                        <strong>${req.type}</strong> Check for Table ${req.orderId}
+                        <p style="font-size:0.75rem; color:var(--text-muted);">${req.description} (Value: ${req.discountPercent}%)</p>
+                    </div>
+                    <div>
+                        <button class="btn-approve" onclick="resolveApproval('${req.id}', 'APPROVE')">Approve</button>
+                        <button class="btn-reject" onclick="resolveApproval('${req.id}', 'REJECT')">Reject</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function resolveApproval(reqId, action) {
+            try {
+                const res = await fetch(`${MANAGER_BASE}/api/manager/approvals/${reqId}/resolve?action=${action}`, { method: 'POST' });
+                if (res.ok) {
+                    pendingApprovals = pendingApprovals.filter(r => r.id !== reqId);
+                    renderApprovals();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function triggerZReport(outletId) {
+            const outlet = allOutlets.find(o => o.id === outletId);
+            const name = outlet ? outlet.name : outletId;
+            const confirmed = confirm(`Run Z-Report for ${name}? This will clear shift and free tables.`);
+            if (!confirmed) return;
+
+            // Fetch paid orders from Waiter Service (Port 8081) to compile shift sales
+            try {
+                const ordersRes = await fetch(`http://localhost:8081/api/outlets/${outletId}/orders`);
+                const ordersList = await ordersRes.json();
+                
+                const paid = ordersList.filter(o => o.status === 'PAID');
+                
+                let gross = 0;
+                let net = 0;
+                let tax = 0;
+                let disc = 0;
+                let cash = 0, card = 0, upi = 0;
+
+                paid.forEach(o => {
+                    let sub = 0;
+                    o.items.forEach(item => {
+                        const mSum = item.modifiers.reduce((s, m) => s + m.price, 0);
+                        sub += (item.price + mSum) * item.quantity;
+                    });
+                    const d = o.discountApproved ? sub * ((o.discount || 0)/100) : 0;
+                    const taxable = sub - d;
+                    const t = taxable * 0.18;
+                    const grand = taxable + t;
+
+                    gross += sub;
+                    disc += d;
+                    tax += t;
+                    net += grand;
+
+                    if ('CASH'.equalsIgnoreCase(o.paymentMethod)) cash += grand;
+                    else if ('CARD'.equalsIgnoreCase(o.paymentMethod)) card += grand;
+                    else upi += grand;
+                });
+
+                const res = await fetch(`${MANAGER_BASE}/api/manager/outlets/${outletId}/z-report?grossSales=${gross}&netSales=${net}&totalDiscount=${disc}&totalTax=${tax}&totalOrders=${paid.length}&cashSales=${cash}&cardSales=${card}&upiSales=${upi}`, {
+                    method: 'POST'
+                });
+
+                if (res.ok) {
+                    alert('Shift Z-Report shift close successfully saved and registered.');
+                    const countEl = document.getElementById('mgr-z-reports');
+                    countEl.innerText = parseInt(countEl.innerText) + 1;
+                    loadAllData();
+                }
+            } catch (err) {
+                console.error('Z-Report generation failed:', err);
+            }
+        }
+
+        // String helper
+        String.prototype.equalsIgnoreCase = function (compareString) {
+            return this.toLowerCase() === compareString.toLowerCase();
+        };
+    </script>
+</body>
+</html>

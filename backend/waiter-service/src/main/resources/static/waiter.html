@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelPOS - Waiter Mobile Terminal</title>
+    <!-- Outfit Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --color-primary: #6366f1;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        /* Mobile Frame Wrapper */
+        .mobile-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background: #0f172a;
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .glass {
+            background: var(--surface-color);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+        }
+        header {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #0f172a;
+        }
+        .logo-section h1 { font-size: 1.1rem; font-weight: bold; }
+        .logo-section span { font-size: 0.75rem; color: var(--text-muted); }
+        
+        .badge-btn {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .badge-btn.online { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #34d399; }
+        .badge-btn.offline { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #f87171; }
+        
+        .outlet-bar {
+            padding: 0.75rem 1rem;
+            background: #1e293b;
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .outlet-tab {
+            flex: 1;
+            padding: 0.4rem;
+            text-align: center;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+        .outlet-tab.active {
+            background: #334155;
+            color: #ffffff;
+            border-color: var(--border-color);
+        }
+        
+        main {
+            flex: 1;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+        .table-card {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .table-card.free { background: rgba(16, 185, 129, 0.1); border-color: var(--color-success); color: #34d399; }
+        .table-card.ordered { background: rgba(245, 158, 11, 0.1); border-color: var(--color-warning); color: #fbbf24; }
+        .table-card.bill_requested { background: rgba(99, 102, 241, 0.1); border-color: var(--color-primary); color: #818cf8; }
+        .table-card.paid { background: rgba(59, 130, 246, 0.1); border-color: #3b82f6; color: #60a5fa; }
+        .table-card h3 { font-size: 1.1rem; color: #ffffff; font-weight: bold; }
+        .table-card span { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; margin-top: 0.25rem; }
+        
+        .items-badge {
+            position: absolute;
+            top: -5px; right: -5px;
+            background: #334155;
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 0.15rem 0.4rem;
+            border-radius: 10px;
+        }
+
+        /* Order Sheet Slide-Up Overlay */
+        .order-sheet-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .order-sheet-content {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            background: #0f172a;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .sheet-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sheet-header h2 { font-size: 1.1rem; }
+        .close-btn { font-size: 1.5rem; background: none; border: none; color: #fff; cursor: pointer; }
+        
+        .category-scroll {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .category-btn {
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .category-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #ffffff;
+        }
+        
+        .menu-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .menu-item-card {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .menu-item-card h4 { font-size: 0.95rem; }
+        .menu-item-card span { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; display: block; }
+        
+        button.add-btn {
+            background: var(--color-primary);
+            color: #fff;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button.add-btn.disabled {
+            background: #334155;
+            color: #64748b;
+            border: 1px solid #475569;
+            cursor: not-allowed;
+        }
+
+        /* Cart Footer Section */
+        .cart-footer {
+            padding: 1rem;
+            background: #1e293b;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cart-total-label { font-size: 0.75rem; color: var(--text-muted); }
+        .cart-total-value { font-size: 1.1rem; font-weight: bold; margin-top: 0.2rem; }
+        
+        .fire-btn {
+            background: var(--color-success);
+            color: #ffffff;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* Modifier Modal */
+        .mod-modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .mod-content {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 320px;
+        }
+        .mod-title { font-size: 1.1rem; font-weight: bold; text-align: center; margin-bottom: 1rem; }
+        .mod-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            background: #0f172a;
+        }
+        .mod-option.selected {
+            background: rgba(99,102,241,0.15);
+            border-color: var(--color-primary);
+        }
+        .mod-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+        .mod-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        /* Live preparation list */
+        .live-prep-list {
+            margin-top: 1.5rem;
+            background: rgba(255,255,255,0.01);
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+        .prep-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            font-size: 0.8rem;
+        }
+        .prep-tag {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            padding: 0.15rem 0.35rem;
+            border-radius: 4px;
+        }
+        .prep-tag.new { background: rgba(99,102,241,0.15); color:#818cf8; }
+        .prep-tag.preparing { background: rgba(245,158,11,0.15); color:#fbbf24; }
+        .prep-tag.ready { background: rgba(16,185,129,0.15); color:#34d399; }
+        .prep-tag.completed { background: rgba(148,163,184,0.15); color:#cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <h1>Aarav Floor App</h1>
+                <span id="outlet-label">Deccan Spice</span>
+            </div>
+            
+            <button class="badge-btn online" id="network-btn" onclick="toggleNetwork()">🟢 ONLINE</button>
+        </header>
+
+        <!-- Outlet selector tabs -->
+        <div class="outlet-bar">
+            <button class="outlet-tab active" id="tab-O1" onclick="switchOutlet('O1')">Deccan</button>
+            <button class="outlet-tab" id="tab-O2" onclick="switchOutlet('O2')">SkyLine</button>
+            <button class="outlet-tab" id="tab-O3" onclick="switchOutlet('O3')">Garden</button>
+        </div>
+
+        <!-- Main Floor Plan -->
+        <main>
+            <h4 class="section-title">Dining Floor Plan</h4>
+            <div class="tables-grid" id="tables-grid">
+                <!-- Grid tables loaded dynamically -->
+            </div>
+            
+            <!-- Live preparations tracker -->
+            <div class="live-prep-list" id="prep-list-container" style="display: none;">
+                <h4 class="section-title" style="margin-bottom: 0.5rem; color:#818cf8;">Live KDS Prep Tracker</h4>
+                <div id="prep-items-rows">
+                    <!-- Tracker items loaded dynamically -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Order Sheet Slide-Up Overlay -->
+        <div class="order-sheet-overlay" id="order-sheet-overlay" style="display: none;">
+            <div class="order-sheet-content">
+                
+                <div class="sheet-header">
+                    <h2 id="sheet-table-label">Order Sheet: Table 1</h2>
+                    <button class="close-btn" onclick="closeOrderSheet()">×</button>
+                </div>
+                
+                <div class="category-scroll" id="category-scroll">
+                    <!-- Category pills loaded dynamically -->
+                </div>
+                
+                <div class="menu-list" id="menu-list-container">
+                    <!-- Menu items loaded dynamically -->
+                </div>
+                
+                <div class="cart-footer" id="cart-footer" style="display: none;">
+                    <div>
+                        <span class="cart-total-label" id="cart-count-label">3 items</span>
+                        <div class="cart-total-value" id="cart-total-val">₹0.00</div>
+                    </div>
+                    <button class="fire-btn" onclick="fireOrder()" id="fire-btn-label">🔥 FIRE TO KITCHEN</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Modifier Modal sheet overlay -->
+        <div class="mod-modal" id="mod-modal" style="display: none;">
+            <div class="mod-content">
+                <div class="mod-title" id="mod-title-label">Customize modifiers</div>
+                <div id="modifiers-container">
+                    <!-- Modifiers list loaded dynamically -->
+                </div>
+                <div class="mod-actions">
+                    <button class="mod-btn btn-secondary" onclick="closeModifierModal()">Cancel</button>
+                    <button class="mod-btn" style="background:var(--color-primary); color:#fff;" onclick="addActiveItemToCart()">Confirm Add</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const WAITER_BASE = (window.location.port === '8081') ? '' : 'http://localhost:8081';
+        let isOnline = true;
+        let currentOutletId = 'O1';
+        let tables = [];
+        let menuItems = [];
+        let orders = {};
+        
+        let selectedTableId = null;
+        let cart = [];
+        
+        // Modifiers active selection
+        let activeMenuItem = null;
+        let selectedModifiers = [];
+
+        let socket = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadOutletData();
+            setupWebSocket();
+            syncOfflineQueue();
+        });
+
+        async function loadOutletData() {
+            try {
+                if (!isOnline) {
+                    // Cache fallbacks
+                    const mockTables = Array.from({ length: 6 }, (_, i) => {
+                        const num = currentOutletId === 'O1' ? i + 1 : currentOutletId === 'O2' ? i + 11 : i + 21;
+                        return { id: `T${num}`, outletId: currentOutletId, number: `Table ${num}`, status: 'FREE' };
+                    });
+                    tables = mockTables;
+                    
+                    const mockMenu = currentOutletId === 'O1' ? [
+                        { id: 'M1', name: 'Chicken Biryani', price: 320, category: 'Main Course', outOfStock: false },
+                        { id: 'M2', name: 'Paneer Butter Masala', price: 280, category: 'Main Course', outOfStock: false },
+                        { id: 'M3', name: 'Butter Naan', price: 60, category: 'Breads', outOfStock: false },
+                        { id: 'M5', name: 'Gulab Jamun', price: 90, category: 'Desserts', outOfStock: false }
+                    ] : [
+                        { id: 'M6', name: 'Craft Beer Pint', price: 250, category: 'Beverages', outOfStock: false },
+                        { id: 'M7', name: 'Classic Mojito', price: 300, category: 'Cocktails', outOfStock: false },
+                        { id: 'M8', name: 'Spicy Chicken Wings', price: 320, category: 'Starters', outOfStock: false }
+                    ];
+                    menuItems = mockMenu;
+                    renderAll();
+                    return;
+                }
+
+                const [tableRes, menuRes, orderRes] = await Promise.all([
+                    fetch(`${WAITER_BASE}/api/outlets/${currentOutletId}/tables`),
+                    fetch(`${WAITER_BASE}/api/outlets/${currentOutletId}/menu`),
+                    fetch(`${WAITER_BASE}/api/outlets/${currentOutletId}/orders`)
+                ]);
+
+                if (tableRes.ok && menuRes.ok && orderRes.ok) {
+                    tables = await tableRes.json();
+                    menuItems = await menuRes.json();
+                    const orderList = await orderRes.json();
+                    
+                    orders = {};
+                    orderList.forEach(o => {
+                        orders[o.id] = o;
+                    });
+                }
+                renderAll();
+            } catch (err) {
+                console.warn('API error. Fallback to offline', err);
+                toggleNetworkState(false);
+            }
+        }
+
+        function toggleNetwork() {
+            toggleNetworkState(!isOnline);
+        }
+
+        function toggleNetworkState(online) {
+            isOnline = online;
+            const btn = document.getElementById('network-btn');
+            const cachedCount = getOfflineQueue().length;
+            
+            if (online) {
+                btn.className = 'badge-btn online';
+                btn.innerText = '🟢 ONLINE';
+                setupWebSocket();
+                syncOfflineQueue();
+            } else {
+                btn.className = 'badge-btn offline';
+                btn.innerText = `🔴 OFFLINE (${cachedCount} Q'd)`;
+                if (socket) socket.close();
+            }
+            loadOutletData();
+        }
+
+        function switchOutlet(val) {
+            if (selectedTableId) {
+                alert('Finish order sheets before switching outlets.');
+                return;
+            }
+            currentOutletId = val;
+            document.querySelectorAll('.outlet-tab').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${val}`).classList.add('active');
+            document.getElementById('outlet-label').innerText = val === 'O1' ? 'Deccan Spice' : val === 'O2' ? 'SkyLine Bar' : 'Garden Café';
+            subscribeOutlet(val);
+            loadOutletData();
+        }
+
+        function setupWebSocket() {
+            if (!isOnline) return;
+            const loc = window.location;
+            const host = (loc.port === '8081') ? `${loc.hostname}:${loc.port}` : 'localhost:8081';
+            const wsUrl = `ws://${host}/ws`;
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = () => {
+                subscribeOutlet(currentOutletId);
+            };
+
+            socket.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.type === 'TABLE_UPDATED') {
+                        const updated = msg.data;
+                        if (updated.outletId === currentOutletId) {
+                            const idx = tables.findIndex(t => t.id === updated.id);
+                            if (idx !== -1) {
+                                tables[idx] = updated;
+                                renderTables();
+                            }
+                        }
+                    } else if (msg.type === 'ORDER_UPDATED') {
+                        const updated = msg.data;
+                        if (updated.outletId === currentOutletId) {
+                            orders[updated.id] = updated;
+                            renderTables();
+                            renderLivePrepTracker();
+                        }
+                    } else if (msg.type === 'STOCK_UPDATED') {
+                        const updated = msg.data;
+                        if (updated.outletId === currentOutletId) {
+                            const idx = menuItems.findIndex(m => m.id === updated.id);
+                            if (idx !== -1) {
+                                menuItems[idx] = updated;
+                                renderMenu();
+                            }
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            };
+
+            socket.onclose = () => {
+                if (isOnline) setTimeout(setupWebSocket, 3000);
+            };
+        }
+
+        function subscribeOutlet(outletId) {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: 'subscribe', outletId: outletId }));
+            }
+        }
+
+        // ----------------------------------------------------
+        // FLOOR PLAN RENDERING
+        // ----------------------------------------------------
+        function renderTables() {
+            const container = document.getElementById('tables-grid');
+            container.innerHTML = '';
+
+            tables.forEach(t => {
+                const card = document.createElement('div');
+                card.className = `table-card ${t.status.toLowerCase()}`;
+                
+                const active = Object.values(orders).find(o => o.tableId === t.id && o.status === 'ACTIVE');
+                const itemCount = active && active.items ? active.items.reduce((s,i) => s + i.quantity, 0) : 0;
+                
+                card.onclick = () => openOrderSheet(t);
+                
+                card.innerHTML = `
+                    <h3>${t.number}</h3>
+                    <span>${t.status}</span>
+                    ${itemCount > 0 ? `<span class="items-badge">${itemCount} items</span>` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ----------------------------------------------------
+        // LIVE PREP TRACKER
+        // ----------------------------------------------------
+        function renderLivePrepTracker() {
+            const container = document.getElementById('prep-list-container');
+            const rows = document.getElementById('prep-items-rows');
+            rows.innerHTML = '';
+
+            const activeOrders = Object.values(orders).filter(o => o.outletId === currentOutletId && o.status === 'ACTIVE');
+            
+            let itemElementsHtml = '';
+            activeOrders.forEach(ord => {
+                const table = tables.find(t => t.id === ord.tableId);
+                ord.items.forEach(item => {
+                    itemElementsHtml += `
+                        <div class="prep-item-row">
+                            <div>
+                                <strong>${table ? table.number : 'Table'}</strong> - <span>${item.quantity}x ${item.name}</span>
+                            </div>
+                            <span class="prep-tag ${item.status.toLowerCase()}">${item.status}</span>
+                        </div>
+                    `;
+                });
+            });
+
+            if (itemElementsHtml) {
+                container.style.display = 'block';
+                rows.innerHTML = itemElementsHtml;
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // ----------------------------------------------------
+        // ORDER SHEET OVERLAY
+        // ----------------------------------------------------
+        function openOrderSheet(table) {
+            if (table.status === 'BILL_REQUESTED' || table.status === 'PAID') {
+                alert('Table check is locked. Settle payment with cashier.');
+                return;
+            }
+            
+            selectedTableId = table.id;
+            cart = [];
+            
+            document.getElementById('sheet-table-label').innerText = `Order Sheet: ${table.number}`;
+            document.getElementById('order-sheet-overlay').style.display = 'flex';
+            
+            renderCategories();
+            renderMenu();
+            renderCartFooter();
+        }
+
+        function closeOrderSheet() {
+            selectedTableId = null;
+            cart = [];
+            document.getElementById('order-sheet-overlay').style.display = 'none';
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-scroll');
+            container.innerHTML = '';
+
+            const cats = ['All', ...new Set(menuItems.map(m => m.category))];
+            cats.forEach(c => {
+                const btn = document.createElement('span');
+                btn.className = `category-btn ${c === 'All' ? 'active' : ''}`;
+                btn.innerText = c;
+                btn.onclick = (e) => {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    filterMenu(c);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function filterMenu(category) {
+            renderMenu(category);
+        }
+
+        function renderMenu(category = 'All') {
+            const container = document.getElementById('menu-list-container');
+            container.innerHTML = '';
+
+            const filtered = category === 'All' ? menuItems : menuItems.filter(m => m.category === category);
+            
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'menu-item-card';
+                
+                const btnHtml = item.outOfStock
+                    ? `<button class="add-btn disabled" disabled>Blocked</button>`
+                    : `<button class="add-btn" onclick="triggerModifierPrompt('${item.id}')">+ ADD</button>`;
+
+                card.innerHTML = `
+                    <div>
+                        <h4>${item.name}</h4>
+                        <span>₹${item.price.toFixed(2)}</span>
+                    </div>
+                    ${btnHtml}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function triggerModifierPrompt(itemId) {
+            const item = menuItems.find(m => m.id === itemId);
+            activeMenuItem = item;
+            selectedModifiers = [];
+
+            document.getElementById('mod-title-label').innerText = `Customize: ${item.name}`;
+            
+            const container = document.getElementById('modifiers-container');
+            container.innerHTML = '';
+
+            const mods = getMockModifiers(item);
+            mods.forEach(mod => {
+                const opt = document.createElement('div');
+                opt.className = 'mod-option';
+                opt.id = `mod-opt-${mod.name}`;
+                opt.onclick = () => toggleModifierOption(mod);
+                opt.innerHTML = `
+                    <span>${mod.name}</span>
+                    <span>${mod.price > 0 ? `+₹${mod.price}` : 'Free'}</span>
+                `;
+                container.appendChild(opt);
+            });
+
+            document.getElementById('mod-modal').style.display = 'flex';
+        }
+
+        function getMockModifiers(item) {
+            if (item.category === 'Desserts') {
+                return [
+                    { name: 'Extra Scoop Icecream', price: 60 },
+                    { name: 'Chocolate Syrup', price: 20 }
+                ];
+            }
+            if (item.category === 'Main Course') {
+                return [
+                    { name: 'Spicy', price: 0 },
+                    { name: 'Extra Sauce', price: 40 },
+                    { name: 'Extra Cheese', price: 50 }
+                ];
+            }
+            return [
+                { name: 'Extra Butter', price: 20 },
+                { name: 'Spicy', price: 0 }
+            ];
+        }
+
+        function toggleModifierOption(mod) {
+            const idx = selectedModifiers.findIndex(m => m.name === mod.name);
+            const el = document.getElementById(`mod-opt-${mod.name}`);
+            if (idx !== -1) {
+                selectedModifiers.splice(idx, 1);
+                el.classList.remove('selected');
+            } else {
+                selectedModifiers.push(mod);
+                el.classList.add('selected');
+            }
+        }
+
+        function closeModifierModal() {
+            document.getElementById('mod-modal').style.display = 'none';
+            activeMenuItem = null;
+        }
+
+        function addActiveItemToCart() {
+            if (!activeMenuItem) return;
+
+            const cartItemId = `${activeMenuItem.id}-${selectedModifiers.map(m => m.name).join(',')}`;
+            const existing = cart.find(i => i.cartItemId === cartItemId);
+            
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    cartItemId,
+                    menuItemId: activeMenuItem.id,
+                    name: activeMenuItem.name,
+                    price: activeMenuItem.price,
+                    modifiers: selectedModifiers,
+                    quantity: 1,
+                    status: 'NEW'
+                });
+            }
+            
+            closeModifierModal();
+            renderCartFooter();
+        }
+
+        function renderCartFooter() {
+            const footer = document.getElementById('cart-footer');
+            if (cart.length === 0) {
+                footer.style.display = 'none';
+                return;
+            }
+
+            footer.style.display = 'flex';
+            const count = cart.reduce((s, i) => s + i.quantity, 0);
+            
+            let subtotal = 0;
+            cart.forEach(item => {
+                const modSum = item.modifiers.reduce((sum, m) => sum + m.price, 0);
+                subtotal += (item.price + modSum) * item.quantity;
+            });
+
+            document.getElementById('cart-count-label').innerText = `${count} item(s) selected`;
+            document.getElementById('cart-total-val').innerText = `₹${subtotal.toFixed(2)}`;
+            
+            document.getElementById('fire-btn-label').innerText = isOnline ? '🔥 FIRE TO KITCHEN' : '📥 SAVE OFFLINE QUEUE';
+        }
+
+        // ----------------------------------------------------
+        // FIRE ORDER & SYNC
+        // ----------------------------------------------------
+        async function fireOrder() {
+            if (cart.length === 0) return;
+
+            const orderPayload = {
+                tableId: selectedTableId,
+                outletId: currentOutletId,
+                items: cart,
+                status: 'ACTIVE'
+            };
+
+            if (!isOnline) {
+                // Queue offline in localStorage
+                saveOfflineOrder(orderPayload);
+                alert('Floor connection patchy. Order cached locally; will auto-sync on reconnect.');
+                
+                // Locally update table status
+                const tblIdx = tables.findIndex(t => t.id === selectedTableId);
+                if (tblIdx !== -1) {
+                    tables[tblIdx].status = 'ORDERED';
+                }
+                closeOrderSheet();
+                renderAll();
+                toggleNetworkState(false);
+                return;
+            }
+
+            try {
+                const res = await fetch(`${WAITER_BASE}/api/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderPayload)
+                });
+                
+                if (res.ok) {
+                    alert('Order fired to kitchen successfully.');
+                    closeOrderSheet();
+                    loadOutletData();
+                } else {
+                    alert('Fired check rejected by server.');
+                }
+            } catch (err) {
+                alert('Connection failure. Switching to offline queue.');
+                saveOfflineOrder(orderPayload);
+                closeOrderSheet();
+                toggleNetworkState(false);
+            }
+        }
+
+        function saveOfflineOrder(order) {
+            const queue = getOfflineQueue();
+            order.id = 'LOCAL-' + Math.random().toString(36).substring(2, 9).toUpperCase();
+            order.createdAt = Date.now();
+            queue.push(order);
+            localStorage.setItem('offline_orders', JSON.stringify(queue));
+        }
+
+        function getOfflineQueue() {
+            const str = localStorage.getItem('offline_orders');
+            return str ? JSON.parse(str) : [];
+        }
+
+        async function syncOfflineQueue() {
+            const queue = getOfflineQueue();
+            if (queue.length === 0) return;
+
+            console.log(`Syncing ${queue.length} offline checks to database...`);
+            try {
+                const res = await fetch(`${WAITER_BASE}/api/orders/sync`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(queue)
+                });
+                
+                if (res.ok) {
+                    alert(`Network connection restored! Reconciled ${queue.length} cached checks.`);
+                    localStorage.removeItem('offline_orders');
+                    loadOutletData();
+                }
+            } catch (err) {
+                console.warn('Sync failed:', err);
+            }
+        }
+
+        // ----------------------------------------------------
+        // BATCH DRAW RENDER
+        // ----------------------------------------------------
+        function renderAll() {
+            renderTables();
+            renderLivePrepTracker();
+        }
+    </script>
+</body>
+</html>
